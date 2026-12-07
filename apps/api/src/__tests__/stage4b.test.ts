@@ -38,7 +38,7 @@ describe("tasks, comments, teams, invitations, organizations, and audit events",
     const auth = await token("owner.org1@example.test", orgA); const projectId = await project(auth, "Task project"); const taskId = await task(auth, projectId, { assigneeId: memberA });
     expect((await request(app).get(`/api/v1/tasks/${taskId}`).set("Authorization", `Bearer ${auth}`)).status).toBe(200);
     expect((await request(app).get(`/api/v1/tasks?projectId=${projectId}`).set("Authorization", `Bearer ${auth}`)).status).toBe(200);
-    expect((await request(app).patch(`/api/v1/tasks/${taskId}`).set("Authorization", `Bearer ${auth}`).send({ title: "Updated" })).status).toBe(200);
+    expect((await request(app).patch(`/api/v1/tasks/${taskId}`).set("Authorization", `Bearer ${auth}`).send({ title: "Updated", version: 1 })).status).toBe(200);
     const activities = await prisma.activityEntry.findMany({ where: { taskId } }); expect(activities).toHaveLength(2);
   });
 
@@ -52,7 +52,7 @@ describe("tasks, comments, teams, invitations, organizations, and audit events",
 
   it("keeps task and comment list/get endpoints tenant isolated and permits assigned member updates/comments", async () => {
     const ownerA = await token("owner.org1@example.test", orgA); const ownerB = await token("owner.org2@example.test", orgB); const pA = await project(ownerA, "A"); const pB = await project(ownerB, "B"); const tA = await task(ownerA, pA, { assigneeId: memberA }); const tB = await task(ownerB, pB);
-    const member = await token("member.org1@example.test", orgA); expect((await request(app).patch(`/api/v1/tasks/${tA}`).set("Authorization", `Bearer ${member}`).send({ title: "member update" })).status).toBe(200);
+    const member = await token("member.org1@example.test", orgA); expect((await request(app).patch(`/api/v1/tasks/${tA}`).set("Authorization", `Bearer ${member}`).send({ title: "member update", version: 1 })).status).toBe(200);
     expect((await request(app).get(`/api/v1/tasks/${tB}`).set("Authorization", `Bearer ${member}`)).status).toBe(404); expect((await request(app).get(`/api/v1/tasks?projectId=${pB}`).set("Authorization", `Bearer ${member}`)).body.data).toHaveLength(0);
     const comment = await request(app).post(`/api/v1/tasks/${tA}/comments`).set("Authorization", `Bearer ${member}`).send({ body: "A comment" }); expect(comment.status).toBe(201); const commentId = comment.body.data.id;
     expect((await request(app).get(`/api/v1/tasks/${tA}/comments`).set("Authorization", `Bearer ${member}`)).status).toBe(200); expect((await request(app).get(`/api/v1/tasks/${tB}/comments`).set("Authorization", `Bearer ${member}`)).status).toBe(404); expect((await request(app).get(`/api/v1/tasks/${tA}/comments/${commentId}`).set("Authorization", `Bearer ${member}`)).status).toBe(200);
