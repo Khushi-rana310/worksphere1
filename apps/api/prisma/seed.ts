@@ -2,10 +2,14 @@ import { PrismaClient, MembershipRole, TaskStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
-const DEV_PASSWORD = "WorkSphere-dev-2026!";
 
 async function main() {
-  const passwordHash = await bcrypt.hash(DEV_PASSWORD, 10);
+  const seedPassword = process.env.SEED_PASSWORD;
+  if (!seedPassword || seedPassword.length < 8) {
+    throw new Error("SEED_PASSWORD must be set and at least 8 characters long before running the seed.");
+  }
+
+  const passwordHash = await bcrypt.hash(seedPassword, 10);
   const roles = [MembershipRole.OWNER, MembershipRole.PROJECT_MANAGER, MembershipRole.MEMBER, MembershipRole.AUDITOR];
   await prisma.user.create({ data: { email: "platform-admin@example.test", passwordHash, isPlatformAdmin: true } });
 

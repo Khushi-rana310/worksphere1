@@ -2,8 +2,4 @@
 
 ## Synthetic seed data
 
-`pnpm db:seed` creates synthetic organizations, users, projects, and tasks. Every seeded user uses this development-only password:
-
-`WorkSphere-dev-2026!`
-
-Do not use this password outside local development.
+Set `SEED_PASSWORD` in `.env` before running `pnpm db:seed`. It must be at least 8 characters long. Every seeded user uses this password.
