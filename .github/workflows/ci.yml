@@ -9,6 +9,21 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: worksphere
+          MYSQL_USER: worksphere
+          MYSQL_PASSWORD: worksphere
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -19,7 +34,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: cp .env.example .env
+      - run: pnpm --filter api exec dotenv -e ../../.env -- prisma migrate deploy
+        env:
+          DATABASE_URL: mysql://worksphere:worksphere@127.0.0.1:3306/worksphere
       - run: pnpm --filter api typecheck
       - run: pnpm --filter api test
+        env:
+          DATABASE_URL: mysql://worksphere:worksphere@127.0.0.1:3306/worksphere
       - run: pnpm --filter web lint
       - run: pnpm --filter web build
