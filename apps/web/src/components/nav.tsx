@@ -1,0 +1,3 @@
+"use client";
+import Link from "next/link"; import { useRouter } from "next/navigation"; import { logout } from "@/lib/api";
+export function Navigation({ role }: { role: string }) { const router = useRouter(); return <nav aria-label="Primary navigation" className="flex items-center justify-between border-b px-6 py-4"><Link href={`/${role.toLowerCase()}/projects`} className="font-bold">WorkSphere</Link><div className="flex gap-4"><Link href={`/${role.toLowerCase()}/projects`}>Projects</Link><button onClick={async () => { await logout(); router.replace("/login"); }}>Log out</button></div></nav>; }
