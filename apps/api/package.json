@@ -2,26 +2,31 @@
   "name": "api",
   "private": true,
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev":  "dotenv -e ../../.env -- tsx watch src/server.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "dotenv -e ../../.env -- vitest run",
     "db:migrate": "dotenv -e ../../.env -- prisma migrate dev",
-    "db:seed": "dotenv -e ../../.env -- prisma db seed",
+    "db:seed": "prisma db seed",
     "db:reset": "dotenv -e ../../.env -- prisma migrate reset --force"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
     "bcryptjs": "latest",
+    "cookie-parser": "^1.4.7",
     "cors": "latest",
     "dotenv-cli": "latest",
     "express": "latest",
+    "express-rate-limit": "^8.7.5",
     "helmet": "latest",
+    "jsonwebtoken": "^9.0.3",
     "zod": "latest"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
     "@types/cors": "latest",
     "@types/express": "latest",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "latest",
     "@types/supertest": "latest",
     "prisma": "6.19.0",
@@ -31,6 +36,6 @@
     "vitest": "latest"
   },
   "prisma": {
-    "seed": "dotenv -e ../../.env -- tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts"
   }
 }

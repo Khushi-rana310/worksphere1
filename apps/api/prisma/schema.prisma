@@ -240,6 +240,7 @@ model RefreshToken {
   id        String    @id @default(uuid()) @db.Char(36)
   userId    String    @db.Char(36)
   familyId  String    @db.Char(36)
+  orgId     String?   @db.Char(36)
   tokenHash String    @unique
   expiresAt DateTime
   revokedAt DateTime?

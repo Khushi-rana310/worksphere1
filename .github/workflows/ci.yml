@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: mysql://worksphere:worksphere_ci_test_password@127.0.0.1:3306/worksphere
+      JWT_SECRET: worksphere_ci_test_jwt_secret_change_me_32_chars
     services:
       mysql:
         image: mysql:8.4
@@ -39,6 +40,8 @@ jobs:
       - run: pnpm --filter api exec prisma generate
       - run: pnpm --filter api typecheck
       - run: pnpm --filter api exec prisma migrate deploy
+      - run: echo "SEED_PASSWORD=$(openssl rand -hex 16)" >> $GITHUB_ENV
+      - run: pnpm --filter api db:seed
       - run: pnpm --filter api exec -- vitest run
       - run: pnpm --filter web lint
       - run: pnpm --filter web build
