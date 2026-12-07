@@ -1,5 +1,5 @@
 import cors from "cors";
-import express, { type ErrorRequestHandler, type Express } from "express";
+import express, { type Express } from "express";
 import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import cookieParser from "cookie-parser";
@@ -7,6 +7,15 @@ import { getJwtSecret } from "./config";
 import { createAuthRouter } from "./auth/routes";
 import { authenticate } from "./auth/middleware";
 import { prisma } from "./db";
+import { createProjectRouter } from "./modules/projects/routes";
+import { createMilestoneRouter } from "./modules/milestones/routes";
+import { errorHandler } from "./middleware/errors";
+import { createTaskRouter } from "./modules/tasks/routes";
+import { createCommentRouter } from "./modules/comments/routes";
+import { createTeamRouter } from "./modules/teams/routes";
+import { createInvitationRouter } from "./modules/invitations/routes";
+import { createOrganizationRouter } from "./modules/organizations/routes";
+import { createAuditEventRouter } from "./modules/audit-events/routes";
 
 export function createApp(options: { beforeNotFound?: (app: Express) => void; loginRateLimit?: number } = {}) {
   getJwtSecret();
@@ -29,6 +38,14 @@ export function createApp(options: { beforeNotFound?: (app: Express) => void; lo
   });
 
   app.use("/api/v1/auth", createAuthRouter({ loginRateLimit: options.loginRateLimit }));
+  app.use("/api/v1/projects", createProjectRouter());
+  app.use("/api/v1/projects/:projectId/milestones", createMilestoneRouter());
+  app.use("/api/v1/tasks", createTaskRouter());
+  app.use("/api/v1/tasks/:taskId/comments", createCommentRouter());
+  app.use("/api/v1/teams", createTeamRouter());
+  app.use("/api/v1/invitations", createInvitationRouter());
+  app.use("/api/v1/organizations", createOrganizationRouter());
+  app.use("/api/v1/audit-events", createAuditEventRouter());
   app.get("/api/v1/me", authenticate, async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.auth!.userId }, select: { id: true, email: true, isPlatformAdmin: true } });
     if (!user) {
@@ -50,16 +67,6 @@ export function createApp(options: { beforeNotFound?: (app: Express) => void; lo
     });
   });
 
-  const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
-    console.error(error);
-    res.status(500).json({
-      error: {
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Internal server error",
-        requestId: res.locals.requestId,
-      },
-    });
-  };
   app.use(errorHandler);
 
   return app;

@@ -1,0 +1,7 @@
+import type { Request, Response } from "express";
+import { invitationAcceptSchema, invitationCreateSchema } from "./schemas";
+import { invitationService } from "./services";
+import { tokenContext } from "../shared";
+import { validationError } from "../../middleware/errors";
+export async function createInvitation(req: Request, res: Response) { const c = tokenContext(req, res); if (!c) return; const b = invitationCreateSchema.safeParse(req.body); if (!b.success) return validationError(res, b.error); const result = await invitationService.create(c.orgId, b.data.email, b.data.role, new Date(b.data.expiresAt)); const response: { data: { id: string; email: string; role: string; expiresAt: Date }; inviteLink?: string } = { data: { id: result.invitation.id, email: result.invitation.email, role: result.invitation.role, expiresAt: result.invitation.expiresAt } }; if (process.env.NODE_ENV !== "production") response.inviteLink = `${process.env.WEB_ORIGIN ?? "http://localhost:3000"}/api/v1/invitations/accept?token=${result.token}`; res.status(201).json(response); }
+export async function acceptInvitation(req: Request, res: Response) { const b = invitationAcceptSchema.safeParse(req.body); if (!b.success) return validationError(res, b.error); const result = await invitationService.accept(b.data.token, b.data.password); if (!result) return res.status(400).json({ error: { code: "INVITATION_INVALID", message: "Invitation is expired, already used, or invalid", requestId: res.locals.requestId } }); res.status(201).json({ data: result }); }

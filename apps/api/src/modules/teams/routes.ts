@@ -1,0 +1,4 @@
+import { Router } from "express";
+import { authenticate, requireRole } from "../../auth/middleware";
+import { addMember, createTeam, deleteTeam, getTeam, listMembers, listTeams, removeMember, updateTeam } from "./controllers";
+export function createTeamRouter() { const r = Router(); r.use(authenticate); r.get("/", requireRole("OWNER", "PROJECT_MANAGER", "MEMBER", "AUDITOR"), listTeams); r.get("/:id", requireRole("OWNER", "PROJECT_MANAGER", "MEMBER", "AUDITOR"), getTeam); r.post("/", requireRole("OWNER", "PROJECT_MANAGER"), createTeam); r.patch("/:id", requireRole("OWNER", "PROJECT_MANAGER"), updateTeam); r.delete("/:id", requireRole("OWNER", "PROJECT_MANAGER"), deleteTeam); r.get("/:id/members", requireRole("OWNER", "PROJECT_MANAGER", "MEMBER", "AUDITOR"), listMembers); r.post("/:id/members", requireRole("OWNER", "PROJECT_MANAGER"), addMember); r.delete("/:id/members/:userId", requireRole("OWNER", "PROJECT_MANAGER"), removeMember); return r; }
