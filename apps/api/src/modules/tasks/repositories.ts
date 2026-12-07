@@ -12,4 +12,11 @@ export const taskRepository = {
   async create(db: Db, orgId: string, data: Prisma.TaskUncheckedCreateInput) { return db.task.create({ data: { ...data, orgId }, select }); },
   async update(db: Db, orgId: string, id: string, data: Prisma.TaskUpdateInput) { const result = await db.task.updateMany({ where: { orgId, id }, data }); return result.count ? db.task.findFirstOrThrow({ where: { orgId, id }, select }) : null; },
   delete(orgId: string, id: string) { return prisma.task.deleteMany({ where: { orgId, id } }); },
+  activity(orgId: string, taskId: string, args: { page: number; pageSize: number }) {
+    const where = { orgId, taskId };
+    return Promise.all([
+      prisma.activityEntry.findMany({ where, orderBy: { createdAt: "desc" }, skip: (args.page - 1) * args.pageSize, take: args.pageSize }),
+      prisma.activityEntry.count({ where }),
+    ]);
+  },
 };
