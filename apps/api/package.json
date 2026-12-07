@@ -5,10 +5,16 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "dotenv -e ../../.env -- vitest run",
+    "db:migrate": "dotenv -e ../../.env -- prisma migrate dev",
+    "db:seed": "dotenv -e ../../.env -- prisma db seed",
+    "db:reset": "dotenv -e ../../.env -- prisma migrate reset --force"
   },
   "dependencies": {
+    "@prisma/client": "6.19.0",
+    "bcryptjs": "latest",
     "cors": "latest",
+    "dotenv-cli": "latest",
     "express": "latest",
     "helmet": "latest",
     "zod": "latest"
@@ -18,9 +24,13 @@
     "@types/express": "latest",
     "@types/node": "latest",
     "@types/supertest": "latest",
+    "prisma": "6.19.0",
     "supertest": "latest",
     "tsx": "latest",
     "typescript": "latest",
     "vitest": "latest"
+  },
+  "prisma": {
+    "seed": "dotenv -e ../../.env -- tsx prisma/seed.ts"
   }
 }

@@ -1,0 +1,257 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  OWNER
+  PROJECT_MANAGER
+  MEMBER
+  AUDITOR
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+model Organization {
+  id          String          @id @default(uuid()) @db.Char(36)
+  name        String
+  memberships Membership[]
+  teams       Team[]
+  teamMembers TeamMember[]
+  invitations Invitation[]
+  projects    Project[]
+  milestones  Milestone[]
+  tasks       Task[]
+  comments    Comment[]
+  attachments Attachment[]
+  activities  ActivityEntry[]
+  auditEvents AuditEvent[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model User {
+  id              String          @id @default(uuid()) @db.Char(36)
+  email           String          @unique
+  passwordHash    String
+  isPlatformAdmin Boolean         @default(false)
+  memberships     Membership[]
+  teamMemberships TeamMember[]
+  assignedTasks   Task[]          @relation("TaskAssignee")
+  comments        Comment[]
+  activities      ActivityEntry[]
+  auditEvents     AuditEvent[]
+  refreshTokens   RefreshToken[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model Membership {
+  id        String         @id @default(uuid()) @db.Char(36)
+  userId    String         @db.Char(36)
+  orgId     String         @db.Char(36)
+  role      MembershipRole
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org       Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+
+  @@unique([userId, orgId])
+  @@index([orgId])
+  @@index([userId])
+}
+
+model Team {
+  id        String       @id @default(uuid()) @db.Char(36)
+  orgId     String       @db.Char(36)
+  name      String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  members   TeamMember[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([orgId])
+}
+
+model TeamMember {
+  id        String       @id @default(uuid()) @db.Char(36)
+  orgId     String       @db.Char(36)
+  teamId    String       @db.Char(36)
+  userId    String       @db.Char(36)
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  team      Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+
+  @@unique([teamId, userId])
+  @@index([orgId])
+  @@index([userId])
+}
+
+model Invitation {
+  id         String         @id @default(uuid()) @db.Char(36)
+  orgId      String         @db.Char(36)
+  email      String
+  role       MembershipRole
+  tokenHash  String         @unique
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  org        Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdAt  DateTime       @default(now())
+
+  @@index([orgId])
+  @@index([email])
+}
+
+model Project {
+  id          String       @id @default(uuid()) @db.Char(36)
+  orgId       String       @db.Char(36)
+  name        String
+  description String?
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  milestones  Milestone[]
+  tasks       Task[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([orgId])
+}
+
+model Milestone {
+  id          String       @id @default(uuid()) @db.Char(36)
+  orgId       String       @db.Char(36)
+  projectId   String       @db.Char(36)
+  name        String
+  description String?
+  dueDate     DateTime?
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks       Task[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([orgId])
+  @@index([projectId])
+}
+
+model Task {
+  id           String          @id @default(uuid()) @db.Char(36)
+  orgId        String          @db.Char(36)
+  projectId    String          @db.Char(36)
+  milestoneId  String?         @db.Char(36)
+  parentTaskId String?         @db.Char(36)
+  title        String
+  description  String?
+  status       TaskStatus      @default(TODO)
+  assigneeId   String?         @db.Char(36)
+  dueDate      DateTime?
+  version      Int             @default(1)
+  org          Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  project      Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestone    Milestone?      @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  parentTask   Task?           @relation("TaskSubtasks", fields: [parentTaskId], references: [id], onDelete: SetNull)
+  subtasks     Task[]          @relation("TaskSubtasks")
+  assignee     User?           @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  comments     Comment[]
+  attachments  Attachment[]
+  activities   ActivityEntry[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([orgId])
+  @@index([projectId])
+  @@index([parentTaskId])
+  @@index([assigneeId])
+}
+
+model Comment {
+  id        String       @id @default(uuid()) @db.Char(36)
+  orgId     String       @db.Char(36)
+  taskId    String       @db.Char(36)
+  authorId  String       @db.Char(36)
+  body      String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  task      Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author    User         @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([orgId])
+  @@index([taskId])
+}
+
+model Attachment {
+  id          String       @id @default(uuid()) @db.Char(36)
+  orgId       String       @db.Char(36)
+  taskId      String       @db.Char(36)
+  storageKey  String
+  size        Int
+  contentType String
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  task        Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+
+  @@index([orgId])
+  @@index([taskId])
+}
+
+model ActivityEntry {
+  id          String       @id @default(uuid()) @db.Char(36)
+  orgId       String       @db.Char(36)
+  taskId      String       @db.Char(36)
+  actorId     String       @db.Char(36)
+  type        String
+  changes     Json
+  fromVersion Int?
+  toVersion   Int?
+  createdAt   DateTime     @default(now())
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  task        Task?        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor       User         @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([orgId])
+  @@index([taskId])
+}
+
+model AuditEvent {
+  id         String       @id @default(uuid()) @db.Char(36)
+  orgId      String       @db.Char(36)
+  actorId    String?      @db.Char(36)
+  action     String
+  entityType String
+  entityId   String       @db.Char(36)
+  metadata   Json
+  createdAt  DateTime     @default(now())
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  actor      User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([orgId])
+  @@index([entityType, entityId])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Char(36)
+  userId    String    @db.Char(36)
+  familyId  String    @db.Char(36)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model ProcessedEvent {
+  id        String   @id @default(uuid()) @db.Char(36)
+  key       String   @unique
+  createdAt DateTime @default(now())
+}
