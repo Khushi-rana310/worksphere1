@@ -115,6 +115,7 @@ model Project {
   orgId       String       @db.Char(36)
   name        String
   description String?
+  status      String       @default("ACTIVE")
   org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   milestones  Milestone[]
   tasks       Task[]
@@ -130,6 +131,7 @@ model Milestone {
   projectId   String       @db.Char(36)
   name        String
   description String?
+  status      String       @default("ACTIVE")
   dueDate     DateTime?
   org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)

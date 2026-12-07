@@ -24,7 +24,7 @@ async function main() {
       await prisma.membership.create({ data: { orgId: org.id, userId: user.id, role } });
     }
     for (let projectNumber = 1; projectNumber <= 2; projectNumber++) {
-      const project = await prisma.project.create({ data: { orgId: org.id, name: `Synthetic Project ${orgNumber}.${projectNumber}` } });
+      const project = await prisma.project.create({ data: { orgId: org.id, name: `Synthetic Project ${orgNumber}.${projectNumber}`, status: "ACTIVE" } });
       for (let taskNumber = 1; taskNumber <= 5; taskNumber++) {
         await prisma.task.create({
           data: {
