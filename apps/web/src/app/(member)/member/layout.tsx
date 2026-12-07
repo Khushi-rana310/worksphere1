@@ -1,2 +1,3 @@
 import { AppShell } from "@/components/app-shell";
-export default function Layout({ children }: { children: React.ReactNode }) { return <AppShell role="member">{children}</AppShell>; }
+import type { ReactNode } from "react";
+export default function Layout({ children }: { children: ReactNode }) { return <AppShell role="member">{children}</AppShell>; }
