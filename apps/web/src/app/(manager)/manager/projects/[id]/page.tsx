@@ -1,0 +1,1 @@
+import { ProjectDetailPage } from "@/components/data-page"; export default async function Page({ params }: { params: Promise<{ id: string }> }) { return <ProjectDetailPage projectId={(await params).id} />; }

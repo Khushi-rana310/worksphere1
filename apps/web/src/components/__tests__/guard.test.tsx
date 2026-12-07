@@ -1,0 +1,3 @@
+import { render } from "@testing-library/react"; import { describe, expect, it, vi } from "vitest"; import { RoleGuard } from "@/components/guard";
+const replace = vi.fn(); vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }), usePathname: () => "/owner/projects" }));
+describe("role guard network mock", () => { it("redirects a member from an owner route", async () => { render(<RoleGuard role="owner" session={{ user: { id: "u", email: "x", isPlatformAdmin: false }, orgId: "o", role: "MEMBER" }}>Protected</RoleGuard>); await new Promise((resolve) => setTimeout(resolve, 0)); expect(replace).toHaveBeenCalledWith("/login"); }); });
