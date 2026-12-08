@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE `Milestone` MODIFY `status` VARCHAR(191) NOT NULL DEFAULT 'ACTIVE';
+
+-- AlterTable
+ALTER TABLE `Project` MODIFY `status` VARCHAR(191) NOT NULL DEFAULT 'ACTIVE';

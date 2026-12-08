@@ -34,6 +34,8 @@ model Organization {
   attachments Attachment[]
   activities  ActivityEntry[]
   auditEvents AuditEvent[]
+  notifications Notification[]
+  failedJobs FailedJob[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 }
@@ -49,6 +51,7 @@ model User {
   comments        Comment[]
   activities      ActivityEntry[]
   auditEvents     AuditEvent[]
+  notifications   Notification[]
   refreshTokens   RefreshToken[]
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
@@ -257,4 +260,38 @@ model ProcessedEvent {
   id        String   @id @default(uuid()) @db.Char(36)
   key       String   @unique
   createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Char(36)
+  orgId     String    @db.Char(36)
+  userId    String    @db.Char(36)
+  type      String
+  payload   Json
+  dedupeKey String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([orgId])
+  @@index([userId, readAt])
+}
+
+model FailedJob {
+  id         String    @id @default(uuid()) @db.Char(36)
+  orgId      String?   @db.Char(36)
+  queue      String
+  jobId      String
+  name       String
+  payload    Json
+  error      String    @db.Text
+  attempts   Int
+  failedAt   DateTime  @default(now())
+  resolvedAt DateTime?
+  org        Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([queue, jobId])
+  @@index([resolvedAt])
 }

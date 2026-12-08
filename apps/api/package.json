@@ -2,7 +2,9 @@
   "name": "api",
   "private": true,
   "scripts": {
-    "dev":  "dotenv -e ../../.env -- tsx watch src/server.ts",
+    "dev": "dotenv -e ../../.env -- tsx watch src/server.ts",
+    "worker": "dotenv -e ../../.env -- tsx src/worker.ts",
+    "worker:dev": "dotenv -e ../../.env -- tsx watch src/worker.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "dotenv -e ../../.env -- vitest run",
@@ -13,12 +15,14 @@
   "dependencies": {
     "@prisma/client": "6.19.0",
     "bcryptjs": "latest",
+    "bullmq": "^6.7.13",
     "cookie-parser": "^1.4.7",
     "cors": "latest",
     "dotenv-cli": "latest",
     "express": "latest",
     "express-rate-limit": "^8.7.5",
     "helmet": "latest",
+    "ioredis": "^6.1.1",
     "jsonwebtoken": "^9.0.3",
     "zod": "latest"
   },

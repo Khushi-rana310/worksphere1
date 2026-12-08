@@ -3,7 +3,7 @@ import express, { type Express } from "express";
 import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import cookieParser from "cookie-parser";
-import { getJwtSecret } from "./config";
+import { getJwtSecret, getRedisUrl } from "./config";
 import { createAuthRouter } from "./auth/routes";
 import { authenticate } from "./auth/middleware";
 import { prisma } from "./db";
@@ -16,9 +16,13 @@ import { createTeamRouter } from "./modules/teams/routes";
 import { createInvitationRouter } from "./modules/invitations/routes";
 import { createOrganizationRouter } from "./modules/organizations/routes";
 import { createAuditEventRouter } from "./modules/audit-events/routes";
+import { createNotificationRouter } from "./modules/notifications/routes";
+import { createAdminFailedJobRouter } from "./modules/failed-jobs/routes";
+import { createEventsRouter } from "./modules/events/routes";
 
 export function createApp(options: { beforeNotFound?: (app: Express) => void; loginRateLimit?: number } = {}) {
   getJwtSecret();
+  getRedisUrl();
   const app = express();
   const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3000";
 
@@ -46,6 +50,9 @@ export function createApp(options: { beforeNotFound?: (app: Express) => void; lo
   app.use("/api/v1/invitations", createInvitationRouter());
   app.use("/api/v1/organizations", createOrganizationRouter());
   app.use("/api/v1/audit-events", createAuditEventRouter());
+  app.use("/api/v1/notifications", createNotificationRouter());
+  app.use("/api/v1/admin/failed-jobs", createAdminFailedJobRouter());
+  app.use("/api/v1/events", createEventsRouter());
   app.get("/api/v1/me", authenticate, async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.auth!.userId }, select: { id: true, email: true, isPlatformAdmin: true } });
     if (!user) {
