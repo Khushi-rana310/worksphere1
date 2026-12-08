@@ -9,3 +9,10 @@ export function getJwtSecret(): string {
 export function getLoginRateLimit(override?: number): number {
   return override ?? Number(process.env.AUTH_LOGIN_RATE_LIMIT ?? 10);
 }
+
+export function getRedisUrl(): string {
+  const value = process.env.REDIS_URL;
+  if (!value) throw new Error("REDIS_URL must be set for background jobs and realtime events.");
+  try { new URL(value); } catch { throw new Error("REDIS_URL must be a valid Redis URL."); }
+  return value;
+}
