@@ -1,0 +1,5 @@
+line_number,reason,original_text
+27,"Input should be 'TODO', 'IN_PROGRESS' or 'DONE'","{""taskId"":""t27"",""projectId"":""p09"",""assigneeId"":""a13"",""status"":""BOGUS"",""createdAt"":""2026-01-27T00:00:00+00:00"",""completedAt"":"""",""dueDate"":""2026-01-27T00:00:00+00:00""}"
+28,completedAt is before createdAt,"{""taskId"":""t28"",""projectId"":""p10"",""assigneeId"":""a14"",""status"":""DONE"",""createdAt"":""2026-01-28T00:00:00+00:00"",""completedAt"":""2026-01-27T00:00:00+00:00"",""dueDate"":""""}"
+29,"Value error, must not be empty","{""taskId"":"""",""projectId"":""p10"",""assigneeId"":""a14"",""status"":""TODO"",""createdAt"":""2026-01-28T00:00:00+00:00"",""completedAt"":"""",""dueDate"":""2026-01-29T00:00:00+00:00""}"
+30,"Input should be a valid datetime or date, invalid character in year","{""taskId"":""t30"",""projectId"":""p10"",""assigneeId"":""a15"",""status"":""TODO"",""createdAt"":""not-a-date"",""completedAt"":"""",""dueDate"":""2026-01-29T00:00:00+00:00""}"

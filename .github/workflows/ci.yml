@@ -57,3 +57,14 @@ jobs:
       - run: pnpm --filter web test
       - run: pnpm --filter web typecheck
       - run: pnpm --filter web build
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e "services/analytics[dev]"
+      - run: python -m pytest
+        working-directory: services/analytics

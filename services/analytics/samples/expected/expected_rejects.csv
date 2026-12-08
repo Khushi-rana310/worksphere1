@@ -1,0 +1,5 @@
+line_number,reason,original_text
+28,"Input should be 'TODO', 'IN_PROGRESS' or 'DONE'","t27,p09,a13,BOGUS,2026-01-27T00:00:00+00:00,,2026-01-27T00:00:00+00:00"
+29,completedAt is before createdAt,"t28,p10,a14,DONE,2026-01-28T00:00:00+00:00,2026-01-27T00:00:00+00:00,"
+30,"Value error, must not be empty",",p10,a14,TODO,2026-01-28T00:00:00+00:00,,2026-01-29T00:00:00+00:00"
+31,"Input should be a valid datetime or date, invalid character in year","t30,p10,a15,TODO,not-a-date,,2026-01-29T00:00:00+00:00"
