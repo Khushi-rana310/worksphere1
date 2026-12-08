@@ -19,6 +19,7 @@ import { createAuditEventRouter } from "./modules/audit-events/routes";
 import { createNotificationRouter } from "./modules/notifications/routes";
 import { createAdminFailedJobRouter } from "./modules/failed-jobs/routes";
 import { createEventsRouter } from "./modules/events/routes";
+import { createAnalyticsRouter } from "./modules/analytics/routes";
 
 export function createApp(options: { beforeNotFound?: (app: Express) => void; loginRateLimit?: number } = {}) {
   getJwtSecret();
@@ -53,6 +54,7 @@ export function createApp(options: { beforeNotFound?: (app: Express) => void; lo
   app.use("/api/v1/notifications", createNotificationRouter());
   app.use("/api/v1/admin/failed-jobs", createAdminFailedJobRouter());
   app.use("/api/v1/events", createEventsRouter());
+  app.use("/api/v1/projects", createAnalyticsRouter());
   app.get("/api/v1/me", authenticate, async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.auth!.userId }, select: { id: true, email: true, isPlatformAdmin: true } });
     if (!user) {

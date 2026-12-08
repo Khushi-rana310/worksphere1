@@ -1,6 +1,5 @@
 import csv
 import json
-from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator, TextIO
@@ -8,6 +7,7 @@ from typing import Iterator, TextIO
 from pydantic import ValidationError
 
 from .models import TaskActivity
+from .metrics import MetricsAccumulator
 
 REQUIRED_FIELDS = {"taskId", "projectId", "assigneeId", "status", "createdAt", "completedAt", "dueDate"}
 
@@ -79,10 +79,7 @@ def run_pipeline(input_path: str | Path, out_dir: str | Path, now: datetime, fmt
     overdue_path = out_dir / "overdue.csv"
     summary_path = out_dir / "summary.json"
 
-    assignees: dict[str, dict[str, int]] = defaultdict(lambda: {"open": 0, "done": 0, "overdue": 0})
-    projects: dict[str, dict[str, int]] = defaultdict(lambda: {"total": 0, "done": 0})
-    cycle_count = 0
-    cycle_total_hours = 0.0
+    metrics = MetricsAccumulator()
     rows_read = valid_rows = rejected_rows = 0
 
     with input_path.open("r", encoding="utf-8", newline="") as source, \
@@ -109,16 +106,9 @@ def run_pipeline(input_path: str | Path, out_dir: str | Path, now: datetime, fmt
                     reject_writer.writerow([line_number, _reason(exc), original])
                     continue
                 valid_rows += 1
-                assignee = task.assigneeId or "unassigned"
-                assignees[assignee]["done" if task.status == "DONE" else "open"] += 1
-                projects[task.projectId]["total"] += 1
-                projects[task.projectId]["done"] += task.status == "DONE"
-                if task.completedAt is not None:
-                    cycle_count += 1
-                    cycle_total_hours += (_as_utc(task.completedAt) - _as_utc(task.createdAt)).total_seconds() / 3600
+                metrics.add(task, now)
                 is_overdue = task.status != "DONE" and task.dueDate is not None and _as_utc(task.dueDate) < _as_utc(now)
                 if is_overdue:
-                    assignees[assignee]["overdue"] += 1
                     overdue_writer.writerow([task.taskId, task.projectId, task.assigneeId or "", task.status, _format_dt(task.dueDate)])
         except InputError:
             raise
@@ -128,15 +118,9 @@ def run_pipeline(input_path: str | Path, out_dir: str | Path, now: datetime, fmt
         "valid_rows": valid_rows,
         "rejected_rows": rejected_rows,
         "reference_time": now.isoformat(),
-        "tasks_per_assignee": {key: assignees[key] for key in sorted(assignees)},
-        "completion_rate_per_project": {
-            key: (values["done"] / values["total"] if values["total"] else 0.0)
-            for key, values in sorted(projects.items())
-        },
-        "cycle_time": {
-            "completed_tasks": cycle_count,
-            "average_hours": cycle_total_hours / cycle_count if cycle_count else None,
-        },
+        "tasks_per_assignee": metrics.summary()["tasks_per_assignee"],
+        "completion_rate_per_project": metrics.summary()["completion_rate_per_project"],
+        "cycle_time": metrics.summary()["cycle_time"],
         "files": {"summary": str(summary_path), "overdue": str(overdue_path), "rejects": str(rejects_path)},
     }
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

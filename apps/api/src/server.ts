@@ -1,8 +1,10 @@
 import { createServer } from "node:http";
 import { createApp } from "./app";
-import { getJwtSecret } from "./config";
+import { getAnalyticsApiKey, getAnalyticsUrl, getJwtSecret } from "./config";
 
 getJwtSecret();
+getAnalyticsApiKey();
+getAnalyticsUrl();
 
 const port = Number(process.env.PORT ?? 4000);
 const server = createServer(createApp());

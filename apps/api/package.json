@@ -7,7 +7,7 @@
     "worker:dev": "dotenv -e ../../.env -- tsx watch src/worker.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "dotenv -e ../../.env -- vitest run",
+    "test": "dotenv -e ../../.env -- vitest run --no-file-parallelism",
     "db:migrate": "dotenv -e ../../.env -- prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:reset": "dotenv -e ../../.env -- prisma migrate reset --force"
