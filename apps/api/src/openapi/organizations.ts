@@ -1,0 +1,1 @@
+import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi"; import {registerOperation,dataResponse} from "./shared"; export function registerOrganizations(r:OpenAPIRegistry){registerOperation(r,{method:"get",path:"/api/v1/organizations/me",tag:"organizations",summary:"Get the current organization",successSchema:dataResponse});}

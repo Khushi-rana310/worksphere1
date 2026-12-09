@@ -1,0 +1,20 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import converter from "../apps/api/node_modules/openapi-to-postmanv2/dist/index.js";
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const spec = JSON.parse(await readFile(resolve(root, "docs/openapi.json"), "utf8"));
+const result = await new Promise((resolve, reject) => converter.convert({ type: "json", data: spec }, { folderStrategy: "Tags" }, (error, conversion) => error ? reject(error) : resolve(conversion)));
+if (!result.result) throw new Error(result.reason);
+const collection = result.output[0].data;
+collection.variable = [{ key: "baseUrl", value: "http://localhost:4000" }, { key: "accessToken", value: "" }];
+const visit = (value) => {
+  if (!value || typeof value !== "object") return;
+  if (typeof value.raw === "string") value.raw = value.raw.replaceAll("http://localhost:4000", "{{baseUrl}}");
+  if (value.request && typeof value.request === "object") value.request.auth = { type: "bearer", bearer: [{ key: "token", value: "{{accessToken}}", type: "string" }] };
+  for (const child of Object.values(value)) visit(child);
+};
+visit(collection);
+await mkdir(resolve(root, "docs/postman"), { recursive: true });
+await writeFile(resolve(root, "docs/postman/worksphere.postman_collection.json"), `${JSON.stringify(collection, null, 2)}\n`, "utf8");
+await writeFile(resolve(root, "docs/postman/worksphere.postman_environment.json"), `${JSON.stringify({ name: "WorkSphere local", values: [{ key: "baseUrl", value: "http://localhost:4000", enabled: true }, { key: "accessToken", value: "", enabled: true }] }, null, 2)}\n`, "utf8");

@@ -34,6 +34,13 @@ def test_public_health_and_ready():
         assert http.get("/ready").json() == {"status": "ready"}
 
 
+def test_openapi_metadata_and_api_key_security():
+    document = app.openapi()
+    assert document["info"]["title"] == "WorkSphere Analytics API"
+    assert {tag["name"] for tag in document["tags"]} >= {"health", "analytics"}
+    assert "X-API-Key" in document["components"]["securitySchemes"]
+
+
 def test_all_endpoint_success(analytics_api_key):
     with client() as http:
         headers = {"X-API-Key": analytics_api_key}
