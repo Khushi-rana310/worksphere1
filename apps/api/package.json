@@ -1,5 +1,6 @@
 {
   "name": "api",
+  "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "dotenv -e ../../.env -- tsx watch src/server.ts",
@@ -10,11 +11,15 @@
     "test": "dotenv -e ../../.env -- vitest run --no-file-parallelism",
     "db:migrate": "dotenv -e ../../.env -- prisma migrate dev",
     "db:seed": "dotenv -e ../../.env -- prisma db seed",
-    "db:reset": "dotenv -e ../../.env -- prisma migrate reset --force"
+    "db:reset": "dotenv -e ../../.env -- prisma migrate reset --force",
+    "openapi:export": "node --import tsx/esm ../../scripts/export-openapi.mjs",
+    "postman:export": "node ../../scripts/export-postman.mjs"
   },
   "dependencies": {
+    "@asteasolutions/zod-to-openapi": "8",
     "@aws-sdk/client-s3": "latest",
     "@prisma/client": "6.19.0",
+    "@types/swagger-ui-express": "^4.1.8",
     "bcryptjs": "latest",
     "bullmq": "^6.7.13",
     "cookie-parser": "^1.4.7",
@@ -25,15 +30,18 @@
     "helmet": "latest",
     "ioredis": "^6.1.1",
     "jsonwebtoken": "^9.0.3",
+    "swagger-ui-express": "^5.0.1",
     "zod": "latest"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "latest",
     "@types/express": "latest",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "latest",
     "@types/supertest": "latest",
+    "openapi-to-postmanv2": "^6.4.6",
     "prisma": "6.19.0",
     "supertest": "latest",
     "tsx": "latest",

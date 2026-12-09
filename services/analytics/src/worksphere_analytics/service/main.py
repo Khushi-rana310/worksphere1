@@ -17,7 +17,7 @@ from ..metrics import calculate_metrics
 from ..models import TaskFields
 
 logger = logging.getLogger(__name__)
-API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
+API_KEY_HEADER = APIKeyHeader(name="X-API-Key", scheme_name="X-API-Key", auto_error=False)
 GENERIC_UNAUTHORIZED = "Unauthorized"
 
 
@@ -64,13 +64,32 @@ class DeliveryResponse(BaseModel):
     tasks_completed_per_iso_week: dict[str, int]
 
 
+class ErrorBody(BaseModel):
+    code: str
+    message: str
+    requestId: str
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorBody
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.analytics_api_key = _load_api_key()
     yield
 
 
-app = FastAPI(title="WorkSphere analytics", version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title="WorkSphere Analytics API",
+    description="Tenant-safe task analytics used by the WorkSphere API. Requests require the X-API-Key header.",
+    version="0.1.0",
+    openapi_tags=[
+        {"name": "health", "description": "Service liveness and readiness checks."},
+        {"name": "analytics", "description": "Project task metrics and delivery analytics."},
+    ],
+    lifespan=lifespan,
+)
 
 
 def _request_id(request: Request) -> str:
@@ -134,17 +153,17 @@ async def generic_exception_handler(request: Request, exc: Exception):
     return Response(content=json.dumps(_error(request, "INTERNAL_SERVER_ERROR", "Internal server error")), status_code=500, media_type="application/json")
 
 
-@app.get("/health")
+@app.get("/health", summary="Check service health", tags=["health"])
 async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/ready")
+@app.get("/ready", summary="Check service readiness", tags=["health"])
 async def ready() -> dict[str, str]:
     return {"status": "ready"}
 
 
-@app.post("/v1/analytics/project-health", response_model=ProjectHealthResponse, dependencies=[Depends(require_api_key)])
+@app.post("/v1/analytics/project-health", response_model=ProjectHealthResponse, summary="Calculate project health", description="Calculate completion, overdue work, cycle time and risk for a project task set.", tags=["analytics"], dependencies=[Depends(require_api_key)], responses={401: {"model": ErrorResponse, "description": "Unauthorized"}, 422: {"model": ErrorResponse, "description": "Validation error"}})
 async def project_health(payload: AnalyticsRequest) -> ProjectHealthResponse:
     metrics = _metrics(payload)
     total = metrics["total"]
@@ -156,19 +175,19 @@ async def project_health(payload: AnalyticsRequest) -> ProjectHealthResponse:
     )
 
 
-@app.post("/v1/analytics/workload", response_model=WorkloadResponse, dependencies=[Depends(require_api_key)])
+@app.post("/v1/analytics/workload", response_model=WorkloadResponse, summary="Calculate workload", description="Calculate open and overdue work grouped by assignee.", tags=["analytics"], dependencies=[Depends(require_api_key)], responses={401: {"model": ErrorResponse, "description": "Unauthorized"}, 422: {"model": ErrorResponse, "description": "Validation error"}})
 async def workload(payload: AnalyticsRequest) -> WorkloadResponse:
     metrics = _metrics(payload)
     return WorkloadResponse(assignees={key: {"open": value["open"], "overdue": value["overdue"]} for key, value in metrics["tasks_per_assignee"].items()})
 
 
-@app.post("/v1/analytics/cycle-time", response_model=CycleTimeResponse, dependencies=[Depends(require_api_key)])
+@app.post("/v1/analytics/cycle-time", response_model=CycleTimeResponse, summary="Calculate cycle time", description="Calculate average cycle time and its distribution buckets.", tags=["analytics"], dependencies=[Depends(require_api_key)], responses={401: {"model": ErrorResponse, "description": "Unauthorized"}, 422: {"model": ErrorResponse, "description": "Validation error"}})
 async def cycle_time(payload: AnalyticsRequest) -> CycleTimeResponse:
     metrics = _metrics(payload)
     return CycleTimeResponse(average_cycle_time_hours=metrics["cycle_time"]["average_hours"], distribution_buckets=metrics["cycle_buckets"])
 
 
-@app.post("/v1/analytics/delivery", response_model=DeliveryResponse, dependencies=[Depends(require_api_key)])
+@app.post("/v1/analytics/delivery", response_model=DeliveryResponse, summary="Calculate delivery", description="Calculate completed tasks per ISO week.", tags=["analytics"], dependencies=[Depends(require_api_key)], responses={401: {"model": ErrorResponse, "description": "Unauthorized"}, 422: {"model": ErrorResponse, "description": "Validation error"}})
 async def delivery(payload: AnalyticsRequest) -> DeliveryResponse:
     return DeliveryResponse(tasks_completed_per_iso_week=_metrics(payload)["delivery"])
 

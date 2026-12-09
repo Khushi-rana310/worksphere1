@@ -1,5 +1,5 @@
 import cors from "cors";
-import express, { type Express } from "express";
+import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import cookieParser from "cookie-parser";
@@ -20,6 +20,8 @@ import { createNotificationRouter } from "./modules/notifications/routes";
 import { createAdminFailedJobRouter } from "./modules/failed-jobs/routes";
 import { createEventsRouter } from "./modules/events/routes";
 import { createAnalyticsRouter } from "./modules/analytics/routes";
+import swaggerUi from "swagger-ui-express";
+import { buildOpenApiDocument } from "./openapi";
 
 export function createApp(options: { beforeNotFound?: (app: Express) => void; loginRateLimit?: number } = {}) {
   getJwtSecret();
@@ -37,6 +39,13 @@ export function createApp(options: { beforeNotFound?: (app: Express) => void; lo
     res.locals.requestId = requestId;
     next();
   });
+
+  const openApiDocument = buildOpenApiDocument();
+  app.get("/api/openapi.json", (_req, res) => res.json(openApiDocument));
+  app.use("/api/docs", (_req: Request, res: Response, next: NextFunction) => {
+    res.removeHeader("Content-Security-Policy");
+    next();
+  }, swaggerUi.serve, swaggerUi.setup(openApiDocument, { explorer: true }));
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });

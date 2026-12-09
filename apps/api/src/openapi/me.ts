@@ -1,0 +1,1 @@
+import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi"; import {registerOperation,dataResponse} from "./shared"; export function registerMe(r:OpenAPIRegistry){registerOperation(r,{method:"get",path:"/api/v1/me",tag:"me",summary:"Get the authenticated user",successSchema:dataResponse,errors:[401]});}
