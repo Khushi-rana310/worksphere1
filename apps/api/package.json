@@ -9,10 +9,11 @@
     "typecheck": "tsc --noEmit",
     "test": "dotenv -e ../../.env -- vitest run --no-file-parallelism",
     "db:migrate": "dotenv -e ../../.env -- prisma migrate dev",
-    "db:seed": "prisma db seed",
+    "db:seed": "dotenv -e ../../.env -- prisma db seed",
     "db:reset": "dotenv -e ../../.env -- prisma migrate reset --force"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "latest",
     "@prisma/client": "6.19.0",
     "bcryptjs": "latest",
     "bullmq": "^6.7.13",
