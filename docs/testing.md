@@ -30,4 +30,4 @@ The e2e suite starts the API and web dev servers, uses the seeded database, and 
 
 ## Not covered
 
-Webhooks, attachments, and email are not implemented. E2e is not in CI yet. The analytics service is a test double in the Node tests.
+Webhooks, attachments, and email are not implemented. E2e tests are run locally only and are NOT part of CI. The analytics service is a test double in the Node tests.
