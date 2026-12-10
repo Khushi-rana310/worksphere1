@@ -17,7 +17,7 @@ async function refresh() {
   if (!refreshPromise) refreshPromise = fetch(`${API_URL}/api/v1/auth/refresh`, { method: "POST", credentials: "include" }).then(async (response) => {
     if (!response.ok) { accessToken = null; return false; }
     accessToken = (await response.json()).accessToken; return true;
-  }).catch(() => false).finally(() => { refreshPromise = null; });
+  }).catch(() => { accessToken = null; return false; }).finally(() => { refreshPromise = null; });
   return refreshPromise;
 }
 
@@ -25,11 +25,20 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, retry = 
   const headers = new Headers(init.headers); headers.set("Content-Type", "application/json");
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
   const response = await fetch(`${API_URL}${path}`, { ...init, headers, credentials: "include" });
-  if (response.status === 401 && retry && !path.includes("/auth/refresh")) { if (await refresh()) return apiFetch<T>(path, init, false); window.location.assign("/login"); }
+  const isAuthRequest = path.includes("/auth/login") || path.includes("/auth/refresh");
+  if (response.status === 401 && retry && !isAuthRequest) { if (await refresh()) return apiFetch<T>(path, init, false); window.location.assign("/login"); }
   if (!response.ok) { const body = await response.json().catch(() => ({})); throw errorFrom(body, response.status); }
   return response.status === 204 ? (undefined as T) : response.json();
 }
 
-export async function restoreSession() { if (!(await refresh())) return null; return apiFetch<Session>("/api/v1/me", {}, false); }
+export async function restoreSession() {
+  try {
+    if (!(await refresh())) return null;
+    return await apiFetch<Session>("/api/v1/me", {}, false);
+  } catch {
+    accessToken = null;
+    return null;
+  }
+}
 export function setAccessToken(token: string | null) { accessToken = token; }
 export async function logout() { await apiFetch<void>("/api/v1/auth/logout", { method: "POST" }, false); accessToken = null; }

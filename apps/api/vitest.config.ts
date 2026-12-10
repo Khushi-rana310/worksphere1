@@ -6,5 +6,10 @@ export default defineConfig({
     maxWorkers: 1,
     minWorkers: 1,
     setupFiles: ["./src/test-setup.ts"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text-summary", "html", "lcov"],
+      reportsDirectory: "./coverage",
+    },
   },
 });
