@@ -8,5 +8,5 @@ Each analytics request has a three-second timeout. Express retries one network f
 
 Project-health risk is `HIGH` when completion is below 50% or overdue tasks exceed five, `MEDIUM` when completion is below 80% or any task is overdue, and `LOW` otherwise.
 
-There is no `docker-compose.prod.yml` in this repository, so no production Compose service was added. The real FastAPI service is verified by its own pytest suite and manual startup; Node tests use a clearly named local HTTP test double for resilience and payload-boundary checks.
+`docker-compose.prod.yml` includes the FastAPI analytics service, builds it from `services/analytics/Dockerfile`, passes `ANALYTICS_API_KEY`, and configures an HTTP healthcheck. The presence of this Compose configuration does not establish that a deployment or healthcheck was run. Node API tests use a local HTTP test double for resilience and payload-boundary checks; the service implementation and its pytest suite are separate.
 
