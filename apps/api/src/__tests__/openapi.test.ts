@@ -11,7 +11,7 @@ const expectedRoutes = [
   ["get", "/api/v1/tasks"], ["get", "/api/v1/tasks/{id}"], ["post", "/api/v1/tasks"], ["patch", "/api/v1/tasks/{id}"], ["delete", "/api/v1/tasks/{id}"], ["get", "/api/v1/tasks/{taskId}/activity"],
   ["get", "/api/v1/tasks/{taskId}/comments"], ["get", "/api/v1/tasks/{taskId}/comments/{id}"], ["post", "/api/v1/tasks/{taskId}/comments"], ["patch", "/api/v1/tasks/{taskId}/comments/{id}"], ["delete", "/api/v1/tasks/{taskId}/comments/{id}"],
   ["get", "/api/v1/teams"], ["get", "/api/v1/teams/{id}"], ["post", "/api/v1/teams"], ["patch", "/api/v1/teams/{id}"], ["delete", "/api/v1/teams/{id}"], ["get", "/api/v1/teams/{id}/members"], ["post", "/api/v1/teams/{id}/members"], ["delete", "/api/v1/teams/{id}/members/{userId}"],
-  ["post", "/api/v1/invitations"], ["post", "/api/v1/invitations/accept"], ["get", "/api/v1/audit-events"], ["get", "/api/v1/notifications"], ["patch", "/api/v1/notifications/{id}/read"], ["get", "/api/v1/admin/failed-jobs"], ["post", "/api/v1/admin/failed-jobs/{id}/retry"], ["get", "/api/v1/events"], ["get", "/api/v1/projects/{id}/analytics"],
+  ["post", "/api/v1/invitations"], ["post", "/api/v1/invitations/accept"], ["get", "/api/v1/audit-events"], ["get", "/api/v1/notifications"], ["patch", "/api/v1/notifications/{id}/read"], ["get", "/api/v1/admin/failed-jobs"], ["post", "/api/v1/admin/failed-jobs/{id}/retry"], ["get", "/api/v1/events"], ["get", "/api/v1/projects/{id}/analytics"], ["post", "/api/v1/webhooks/test-provider"],
 ] as const;
 
 describe("OpenAPI documentation", () => {

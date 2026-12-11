@@ -262,6 +262,14 @@ model ProcessedEvent {
   createdAt DateTime @default(now())
 }
 
+model ProviderWebhookEvent {
+  id        String   @id @default(uuid()) @db.Char(36)
+  eventId   String   @unique @db.VarChar(191)
+  type      String   @db.VarChar(191)
+  payload   Json
+  receivedAt DateTime @default(now())
+}
+
 model Notification {
   id        String    @id @default(uuid()) @db.Char(36)
   orgId     String    @db.Char(36)

@@ -22,6 +22,7 @@ import { createEventsRouter } from "./modules/events/routes";
 import { createAnalyticsRouter } from "./modules/analytics/routes";
 import swaggerUi from "swagger-ui-express";
 import { buildOpenApiDocument } from "./openapi";
+import { createWebhookRouter } from "./modules/webhooks/routes";
 
 export function createApp(options: { beforeNotFound?: (app: Express) => void; loginRateLimit?: number } = {}) {
   getJwtSecret();
@@ -32,7 +33,7 @@ export function createApp(options: { beforeNotFound?: (app: Express) => void; lo
   app.use(helmet());
   app.use(cors({ origin: webOrigin, credentials: true }));
   app.use(cookieParser());
-  app.use(express.json({ limit: "1mb" }));
+  app.use(express.json({ limit: "1mb", verify: (req, _res, buffer) => { (req as Request & { rawBody?: Buffer }).rawBody = Buffer.from(buffer); } }));
   app.use((req, res, next) => {
     const requestId = req.header("x-request-id") ?? randomUUID();
     res.setHeader("x-request-id", requestId);
@@ -52,6 +53,7 @@ export function createApp(options: { beforeNotFound?: (app: Express) => void; lo
   });
 
   app.use("/api/v1/auth", createAuthRouter({ loginRateLimit: options.loginRateLimit }));
+  app.use("/api/v1/webhooks", createWebhookRouter());
   app.use("/api/v1/projects", createProjectRouter());
   app.use("/api/v1/projects/:projectId/milestones", createMilestoneRouter());
   app.use("/api/v1/tasks", createTaskRouter());

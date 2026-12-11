@@ -13,6 +13,7 @@ jobs:
       DATABASE_URL: mysql://worksphere:worksphere_ci_test_password@127.0.0.1:3306/worksphere
       JWT_SECRET: worksphere_ci_test_jwt_secret_change_me_32_chars
       REDIS_URL: redis://127.0.0.1:6379
+      WEBHOOK_SECRET: worksphere_ci_test_webhook_secret_change_me_32_chars
     services:
       mysql:
         image: mysql:8.4
