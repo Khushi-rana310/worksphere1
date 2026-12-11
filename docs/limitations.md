@@ -7,3 +7,7 @@ Storage uses Silo, a pinned community fork of MinIO licensed under AGPL-3.0. Min
 ## Worker health
 
 The worker has no healthcheck. Although it uses the API image, the image's HTTP healthcheck does not apply because the worker process has no HTTP server. Worker liveness is observable through its logs and the BullMQ queue state. A heartbeat-based healthcheck would be a possible improvement.
+
+## Inbound webhooks
+
+`POST /api/v1/webhooks/test-provider` is a signed test endpoint that stores events idempotently and does not modify tenant data. Email, attachments, and integration with any real provider are **not implemented**.

@@ -3,7 +3,7 @@
   "info": {
     "title": "WorkSphere API",
     "version": "0.1.0",
-    "description": "Versioning: all routes are under /api/v1; breaking changes would use /api/v2. Authentication uses a JWT access token in the Authorization header and a refresh token in an httpOnly cookie; access tokens live for 15 minutes. Tenant isolation: the organization always comes from the token, and resources belonging to another organization return 404. Rate limiting: login is rate limited to the configured limit per 15-minute window. Errors use { error: { code, message, requestId } }."
+    "description": "Versioning: all routes are under /api/v1; breaking changes would use /api/v2. Authentication uses a JWT access token in the Authorization header and a refresh token in an httpOnly cookie; access tokens live for 15 minutes. Tenant isolation: the organization always comes from the token, and resources belonging to another organization return 404. Rate limiting: login is rate limited to the configured limit per 15-minute window. Errors use { error: { code, message, requestId } }. The test-provider webhook stores verified events only. Email delivery, attachment handling, and integration with any real provider are not implemented."
   },
   "servers": [
     {
@@ -55,6 +55,9 @@
     },
     {
       "name": "me"
+    },
+    {
+      "name": "webhooks"
     }
   ],
   "components": {
@@ -3979,6 +3982,108 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/test-provider": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Receive a signed test-provider event",
+        "description": "Verifies HMAC-SHA256 over the timestamp immediately followed by the raw request body using WEBHOOK_SECRET. Timestamps must be within five minutes. Events are stored idempotently; no tenant data is modified. Email, attachments, and real provider integrations are not implemented.",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Unix timestamp in seconds"
+            },
+            "required": true,
+            "description": "Unix timestamp in seconds",
+            "name": "x-webhook-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$/i",
+              "description": "Hex HMAC-SHA256 signature"
+            },
+            "required": true,
+            "description": "Hex HMAC-SHA256 signature",
+            "name": "x-webhook-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 191
+                  },
+                  "type": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 191
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "nullable": true
+                    }
+                  }
+                },
+                "required": [
+                  "eventId",
+                  "type",
+                  "data"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event stored, or duplicate safely acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "received": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "duplicate": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "received",
+                    "duplicate"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload validation failed"
+          },
+          "401": {
+            "description": "Signature invalid or timestamp stale"
+          },
+          "500": {
+            "description": "Webhook is not configured"
           }
         }
       }
