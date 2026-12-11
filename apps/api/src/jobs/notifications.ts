@@ -9,9 +9,14 @@ export type ReminderJob = Record<string, never>;
 const queueConnection = createRedisConnection();
 export const notificationQueue = new Queue<NotificationJob | ReminderJob>(NOTIFICATION_QUEUE, { connection: queueConnection, prefix: process.env.QUEUE_PREFIX ?? "worksphere", defaultJobOptions: { attempts: 5, backoff: { type: "exponential", delay: 1000 }, removeOnComplete: { count: 1000 }, removeOnFail: false } });
 
+export function notificationJobId(data: Pick<NotificationJob, "taskId" | "version" | "userId">): string {
+  const identity = Buffer.from(JSON.stringify([data.taskId, data.version, data.userId])).toString("base64url");
+  return `notif-${identity}`;
+}
+
 export async function enqueueTaskNotification(data: NotificationJob, requestId?: string): Promise<void> {
   try {
-    await notificationQueue.add(data.type, data, { jobId: `notif:${data.taskId}:v${data.version}:${data.userId}` });
+    await notificationQueue.add(data.type, data, { jobId: notificationJobId(data) });
   } catch (error) {
     console.error("Failed to enqueue notification", { requestId, error: error instanceof Error ? error.message : String(error) });
   }
